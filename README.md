@@ -113,7 +113,7 @@
 
 **代理与流量**
 
-MITM 代理开关、作用域配置与捕获请求的实时分析状态。
+MITM 代理开关与捕获请求的实时分析状态。
 
 <img src="assets/screenshots/proxy.png" alt="代理与流量" width="100%">
 
