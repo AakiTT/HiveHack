@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" role="img" aria-label="HiveHack">
+  <g transform="translate(40, 42) scale(2.7)" fill="#00ff41"><path d="M 57.11 46.50 L 32.00 61.00 L 6.89 46.50 L 6.89 17.50 L 32.00 3.00 L 57.11 17.50 Z M 51.92 43.50 L 32.00 55.00 L 12.08 43.50 L 12.08 20.50 L 32.00 9.00 L 51.92 20.50 Z" fill-rule="evenodd"/><path d="M 36.80 15.40 L 24.80 31.80 L 30.40 31.80 L 26.40 45.80 L 39.60 29.00 L 33.60 29.00 Z"/></g>
+  <text x="236" y="142" font-family="'PingFang SC','Microsoft YaHei','Segoe UI',system-ui,sans-serif"
+        font-size="84" font-weight="700" letter-spacing="-3" fill="#e6edf3">HiveHack</text>
+  <text x="240" y="180" font-family="'Segoe UI',system-ui,sans-serif"
+        font-size="16" font-weight="600" letter-spacing="5.6" fill="#8b949e">OFFENSIVE SECURITY AGENT</text>
+</svg>

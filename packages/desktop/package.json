@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@hivehack-io/desktop",
+  "version": "1.1.10",
+  "description": "HiveHack Electron desktop shell (wraps Bun sidecar server + SolidJS web UI)",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/hivehack-org/hivehack",
+  "author": {
+    "name": "HiveHack",
+    "email": "dev@hivehack.io"
+  },
+  "type": "module",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "build:main": "node scripts/build.mjs",
+    "build:main:watch": "node scripts/build.mjs --watch",
+    "copy:resources": "node scripts/copy-resources.mjs",
+    "prestart": "bun run build:main && bun run copy:resources",
+    "start": "node scripts/run-electron.mjs",
+    "dev": "cross-env HIVEHACK_DESKTOP_ENV=development node scripts/run-electron.mjs",
+    "pack": "bun run build:main && bun run copy:resources && electron-builder --dir",
+    "dist": "bun run build:main && bun run copy:resources && electron-builder",
+    "dist:win": "bun run build:main && bun run copy:resources && electron-builder --win",
+    "dist:mac": "bun run build:main && bun run copy:resources && electron-builder --mac",
+    "dist:linux": "bun run build:main && bun run copy:resources && electron-builder --linux",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "22.13.9",
+    "cross-env": "7.0.3",
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "esbuild": "0.24.2",
+    "typescript": "5.8.2"
+  },
+  "dependencies": {
+    "bytenode": "^1.5.0",
+    "electron-log": "5.2.4",
+    "electron-updater": "6.3.9"
+  },
+  "build": {
+    "extends": "./electron-builder.yml"
+  }
+}

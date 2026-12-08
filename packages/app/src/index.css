@@ -1,0 +1,658 @@
+@import "@hivehack-io/ui/styles/tailwind";
+
+/* ─── Agent31 dashboard helpers ─── */
+
+/* Dashboard card */
+.a31-card {
+  background: var(--surface-raised-strong);
+  border: 1px solid var(--border-weak-base);
+  border-radius: 12px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+.a31-card:hover {
+  border-color: var(--border-base);
+  box-shadow:
+    0 0 0 1px var(--border-base),
+    0 4px 24px -4px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Accent glow button */
+.a31-btn-accent {
+  background: var(--surface-brand-base);
+  color: var(--text-on-brand-strong);
+  font-weight: 600;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.1s, filter 0.2s;
+}
+.a31-btn-accent:hover {
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--surface-brand-base) 20%, transparent),
+    0 0 48px color-mix(in srgb, var(--surface-brand-base) 10%, transparent);
+}
+.a31-btn-accent:active {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
+
+/* Secondary / outline button */
+.a31-btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-weak-base);
+  color: var(--text-strong);
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.a31-btn-outline:hover {
+  border-color: var(--border-base);
+  background: var(--surface-base-hover);
+}
+
+/* Status dot pulse */
+@keyframes a31-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Generic fade-in (used by the home page loading veil and ad-hoc effects) */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Triple-hex loader: each cell scales+fades on a staggered cadence so the
+   hive emblem appears to "breathe" while the dashboard fetches its data. */
+@keyframes a31-loader-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.35; }
+  50%      { transform: scale(1.05); opacity: 1; }
+}
+.a31-pulse {
+  animation: a31-pulse 2s ease-in-out infinite;
+}
+
+/* Smooth fade-in */
+@keyframes a31-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.a31-fade-in {
+  animation: a31-fade-in 0.4s ease-out both;
+}
+
+/* Hero orb decorations: gentle floating chips & twinkling particles */
+@keyframes a31-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+.a31-float {
+  animation: a31-float 4.5s ease-in-out infinite;
+}
+
+@keyframes a31-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.85); }
+  50%      { opacity: 0.85; transform: scale(1); }
+}
+.a31-twinkle {
+  animation: a31-twinkle 3.2s ease-in-out infinite;
+}
+
+/* Stagger children */
+.a31-stagger > * {
+  animation: a31-fade-in 0.4s ease-out both;
+}
+.a31-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.a31-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.a31-stagger > *:nth-child(3) { animation-delay: 120ms; }
+.a31-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.a31-stagger > *:nth-child(5) { animation-delay: 240ms; }
+.a31-stagger > *:nth-child(6) { animation-delay: 300ms; }
+
+/* Custom scrollbar */
+.a31-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.a31-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.a31-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-weak-base);
+  border-radius: 2px;
+}
+.a31-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--border-base);
+}
+
+/* Proxy traffic panel — larger scrollbar for easier grabbing */
+.proxy-traffic-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.proxy-traffic-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.proxy-traffic-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-weak-base);
+  border-radius: 5px;
+}
+.proxy-traffic-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--border-base);
+}
+
+/* Proxy packet viewer (request/response panes + replay modal) */
+.proxy-packet-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.proxy-packet-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.proxy-packet-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-base);
+  border-radius: 4px;
+}
+.proxy-packet-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong-base);
+}
+
+/* Sidebar icon badge (active indicator) */
+.a31-sidebar-active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  border-radius: 3px 0 0 3px;
+  background: var(--surface-brand-base);
+}
+
+/* ─── Honeycomb / Hive theme decorations ─── */
+
+/* Tiling honeycomb backdrop. Inline SVG ensures the stroke color tracks the
+   theme via currentColor. Use as a translucent overlay layer behind content. */
+.a31-honeycomb {
+  --hex-stroke: color-mix(in srgb, var(--surface-brand-base) 22%, transparent);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 48'><g fill='none' stroke='%23c8ff00' stroke-opacity='0.18' stroke-width='1'><path d='M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z'/><path d='M42 0 L56 8 L56 24 L42 32 L28 24 L28 8 Z'/><path d='M28 24 L42 32 L42 48 L28 56 L14 48 L14 32 Z'/></g></svg>");
+  background-size: 56px 48px;
+  background-position: center;
+}
+
+/* A single hexagonal cell — used for badges, status chips, decorative tiles. */
+.a31-hex {
+  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0% 50%);
+}
+
+/* Pulsing comb cell — gentle breathing glow for "live" indicators. */
+@keyframes a31-comb-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--surface-brand-base) 35%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--surface-brand-base) 35%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--surface-brand-base) 0%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--surface-brand-base) 60%, transparent);
+  }
+}
+.a31-comb-pulse {
+  animation: a31-comb-pulse 2.6s ease-in-out infinite;
+}
+
+/* Slow drifting honeycomb backdrop — subtle parallax-like motion to give the
+   page a living "hive" feel without distracting from content. */
+@keyframes a31-honeycomb-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 56px 48px; }
+}
+.a31-honeycomb-drift {
+  animation: a31-honeycomb-drift 60s linear infinite;
+}
+
+/* Hex tile — flat hex with subtle gradient + brand glow on hover. */
+.a31-hex-tile {
+  position: relative;
+  width: 44px;
+  height: 50px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--surface-brand-base) 18%, var(--surface-raised-strong)) 0%,
+    var(--surface-raised-stronger) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-strong);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.a31-hex-tile:hover {
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.15);
+}
+.a31-hex-tile.is-accent {
+  background: linear-gradient(
+    135deg,
+    var(--surface-brand-base) 0%,
+    color-mix(in srgb, var(--surface-brand-base) 60%, #000) 100%
+  );
+  color: var(--text-on-brand-strong);
+}
+
+/* ─── Prompt stardust trail ─── */
+/* Pixelated shimmer bar that appears while the assistant is generating. */
+
+@keyframes stardust-wave {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+}
+
+@keyframes stardust-twinkle {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.stardust-cell {
+  position: relative;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--surface-brand-base) 8%, transparent);
+  animation:
+    stardust-twinkle calc(1.2s * var(--stardust-twinkle, 1)) ease-in-out infinite;
+  animation-delay: calc(-0.8s * var(--stardust-twinkle, 1) * var(--stardust-stagger, 0));
+}
+
+.stardust-cell::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #6b21a8 0%, transparent) 0%,
+    color-mix(in srgb, #7c3aed 80%, transparent) 40%,
+    color-mix(in srgb, #c026d3 100%, transparent) 70%,
+    color-mix(in srgb, #e879f9 0%, transparent) 100%
+  );
+  opacity: 0;
+  filter: blur(2px);
+  animation: stardust-wave 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: calc(-2.4s * var(--stardust-stagger, 0));
+}
+
+.stardust-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, #e879f9 95%, transparent) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  animation: stardust-wave 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: calc(-2.4s * var(--stardust-stagger, 0) + 0.15s);
+}
+
+/* Skill selector dialog centered with custom size */
+/* Note: the .skill-selector-dialog class is applied to dialog-content, not the outer dialog wrapper. */
+[data-component="dialog"]:has([data-slot="dialog-content"].skill-selector-dialog) [data-slot="dialog-container"] {
+  width: min(calc(100vw - 64px), 1900px);
+  height: min(calc(100vh - 64px), 860px);
+}
+
+[data-component="dialog"]:has([data-slot="dialog-content"].skill-selector-dialog) [data-slot="dialog-content"] {
+  overflow: hidden;
+}
+
+/* ─── 动态星空 (Dynamic Starfield) theme effects ─── */
+/* Only active when the "starfield" theme runs in dark mode. The theme's
+   background tokens are semi-transparent, letting these fixed layers shine
+   through the app surfaces. Layers, back → front:
+     1. html::before  — deep space base + nebula clouds + dense static stars
+     2. html::after   — slowly drifting star field (breathing + parallax)
+     3. body::before  — bright stars twinkling with halos
+     4. body::after   — shooting stars (two flights, distinct paths)
+   All layers are `position: fixed; z-index: -1; pointer-events: none`,
+   rendering beneath the (now semi-transparent) app background, and animate
+   only transform/opacity so they stay on the GPU compositor. */
+
+html[data-theme="starfield"][data-color-scheme="dark"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #050a1d;
+  background-image:
+    /* nebula clouds — indigo / deep blue / violet / teal wisps */
+    radial-gradient(100rem 70rem at 12% 8%, #5a63ff8c, #0000 66%),
+    radial-gradient(80rem 70rem at 88% 88%, #2e6bff70, #0000 66%),
+    radial-gradient(65rem 48rem at 62% 30%, #9b4dee66, #0000 66%),
+    radial-gradient(75rem 52rem at 28% 78%, #1b8fcc5c, #0000 68%),
+    radial-gradient(50rem 36rem at 78% 12%, #5260e066, #0000 64%),
+    /* static stars — three tile densities for parallax depth */
+    radial-gradient(2px 2px at 22px 34px, #ffffffe6, #0000),
+    radial-gradient(1.5px 1.5px at 88px 12px, #dbe4fff2, #0000),
+    radial-gradient(2.5px 2.5px at 152px 70px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 190px 120px, #cfdcffe6, #0000),
+    radial-gradient(1.5px 1.5px at 60px 168px, #ffffffd9, #0000),
+    radial-gradient(2px 2px at 118px 206px, #eaf0fff2, #0000),
+    radial-gradient(1.5px 1.5px at 48px 96px, #ffffffe6, #0000),
+    radial-gradient(2.5px 2.5px at 172px 40px, #e6eeff, #0000),
+    radial-gradient(1.5px 1.5px at 280px 220px, #ffffffd9, #0000),
+    radial-gradient(1.5px 1.5px at 330px 130px, #d2ddffcc, #0000),
+    radial-gradient(2px 2px at 100px 300px, #ffffffe6, #0000),
+    radial-gradient(2.5px 2.5px at 90px 150px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 260px 60px, #dbe4ffd9, #0000),
+    radial-gradient(2px 2px at 420px 330px, #ffffffd9, #0000),
+    radial-gradient(2px 2px at 180px 460px, #eaf0ffe6, #0000),
+    radial-gradient(1.5px 1.5px at 240px 420px, #ffffffd9, #0000),
+    radial-gradient(2px 2px at 500px 180px, #d2ddffbf, #0000);
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat, repeat, repeat, repeat, repeat, repeat, repeat,
+    repeat, repeat, repeat, repeat, repeat, repeat, repeat,
+    repeat, repeat;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    220px 220px, 220px 220px, 220px 220px, 220px 220px,
+    220px 220px, 220px 220px, 220px 220px,
+    360px 360px, 360px 360px, 360px 360px, 360px 360px,
+    360px 360px, 360px 360px, 360px 360px,
+    540px 540px, 540px 540px, 540px 540px;
+}
+
+/* Drifting star layer — parallaxes slowly across the sky while its opacity
+   breathes, so stars appear to slide and blink out of existence. */
+html[data-theme="starfield"][data-color-scheme="dark"]::after {
+  content: "";
+  position: fixed;
+  inset: -640px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 40px 80px, #ffffff, #0000),
+    radial-gradient(2.5px 2.5px at 200px 160px, #e8efff, #0000),
+    radial-gradient(1.5px 1.5px at 360px 40px, #ffffffe6, #0000),
+    radial-gradient(2px 2px at 500px 300px, #d2ddffe6, #0000),
+    radial-gradient(2.5px 2.5px at 120px 420px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 300px 560px, #e8efffd9, #0000),
+    radial-gradient(2px 2px at 560px 500px, #ffffffe6, #0000),
+    radial-gradient(2.5px 2.5px at 460px 620px, #eaf0ffe6, #0000),
+    radial-gradient(1.5px 1.5px at 60px 260px, #ffffffcc, #0000),
+    radial-gradient(2px 2px at 360px 360px, #dbe4ffd9, #0000);
+  background-size: 640px 640px;
+  animation:
+    starfield-drift 240s linear infinite,
+    starfield-breathe 90s ease-in-out infinite;
+}
+
+@keyframes starfield-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-640px, 640px, 0); }
+}
+
+@keyframes starfield-breathe {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+/* Bright stars with soft halos, twinkling on an irregular cadence so the
+   shimmer feels organic rather than metronomic. */
+html[data-theme="starfield"][data-color-scheme="dark"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 60px 90px, #ffffff, #cdd6ff8c 42%, #0000),
+    radial-gradient(3px 3px at 210px 30px, #f0f4ff, #cdd6ff73 42%, #0000),
+    radial-gradient(2px 2px at 330px 200px, #fffffff2, #0000),
+    radial-gradient(3px 3px at 90px 300px, #eaf0ff, #cdd6ff66 42%, #0000),
+    radial-gradient(2px 2px at 380px 350px, #ffffffe6, #0000),
+    radial-gradient(3px 3px at 250px 440px, #dbe4ff, #cdd6ff66 42%, #0000);
+  background-size: 480px 480px;
+  animation: starfield-twinkle 6.5s ease-in-out infinite;
+}
+
+@keyframes starfield-twinkle {
+  0%, 100% { opacity: 0.35; }
+  18%      { opacity: 1; }
+  32%      { opacity: 0.5; }
+  50%      { opacity: 0.95; }
+  66%      { opacity: 0.55; }
+  82%      { opacity: 1; }
+}
+
+/* Shooting star — a glowing streak that crosses the viewport twice per
+   cycle: first high across the top, then lower on a shallower angle. */
+html[data-theme="starfield"][data-color-scheme="dark"] body::after {
+  content: "";
+  position: fixed;
+  top: 10%;
+  left: -16%;
+  width: 220px;
+  height: 2px;
+  border-radius: 999px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0000, #d6e2ff8c 45%, #fff 92% 100%);
+  filter: drop-shadow(0 0 8px #cdd6ff);
+  opacity: 0;
+  transform: rotate(32deg) translate3d(-18vw, 0, 0);
+  animation: starfield-meteor 22s ease-in infinite;
+}
+
+@keyframes starfield-meteor {
+  0%, 6%    { opacity: 0; transform: rotate(32deg) translate3d(-18vw, 0, 0); }
+  8%        { opacity: 1; }
+  16%, 44%  { opacity: 0; transform: rotate(32deg) translate3d(130vw, 0, 0); }
+  46%       { opacity: 0; transform: rotate(32deg) translate3d(-18vw, 48vh, 0); }
+  48%       { opacity: 0.95; }
+  56%, 100% { opacity: 0; transform: rotate(32deg) translate3d(130vw, 48vh, 0); }
+}
+
+/* Sticky headers keep an almost-opaque backdrop so rows scrolling beneath
+   them never bleed through the semi-transparent page background. */
+html[data-theme="starfield"][data-color-scheme="dark"] .sticky.bg-background-base {
+  background-color: #08101ef2;
+}
+
+/* Glassmorphism: the starfield theme runs its main panels semi-transparent so
+   the animated sky glows through them. A soft backdrop blur keeps the text
+   crisp without masking the drifting stars behind. */
+html[data-theme="starfield"][data-color-scheme="dark"]
+  .bg-surface-raised-strong,
+html[data-theme="starfield"][data-color-scheme="dark"]
+  .bg-surface-raised-stronger,
+html[data-theme="starfield"][data-color-scheme="dark"]
+  .bg-surface-strong,
+html[data-theme="starfield"][data-color-scheme="dark"]
+  .bg-surface-float-base,
+html[data-theme="starfield"][data-color-scheme="dark"]
+  .bg-input-base {
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+}
+
+/* ─── 深夜星空 (Deep Night Starfield) theme effects ─── */
+/* Based on the default (agent31) palette: a clear near-black night sky with
+   dense, obviously twinkling stars and frequent shooting stars. Layers, back
+   → front, mirror the starfield theme:
+     1. html::before  — night base + faint sky wash + dense static stars
+     2. html::after   — slowly drifting bright star field
+     3. body::before  — large twinkling stars with soft halos
+     4. body::after   — shooting stars (three flights per cycle) */
+
+html[data-theme="deepnight"][data-color-scheme="dark"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #04050a;
+  background-image:
+    /* faint deep-blue sky wash for depth (not the colorful starfield nebula) */
+    radial-gradient(90rem 46rem at 50% -14%, #232a4a26, #0000 70%),
+    radial-gradient(72rem 54rem at 88% 112%, #1a214233, #0000 70%),
+    radial-gradient(56rem 40rem at 6% 104%, #0c112633, #0000 70%),
+    /* dense static stars — one rich tile, repeated */
+    radial-gradient(2px 2px at 14px 28px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 46px 12px, #d8e6fff2, #0000),
+    radial-gradient(2.5px 2.5px at 82px 58px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 126px 96px, #fdf2d0f2, #0000),
+    radial-gradient(2px 2px at 28px 122px, #ffffffe6, #0000),
+    radial-gradient(2.5px 2.5px at 96px 152px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 158px 26px, #dce8fff2, #0000),
+    radial-gradient(2px 2px at 68px 178px, #ffffffd9, #0000),
+    radial-gradient(2px 2px at 142px 130px, #fdf6dce6, #0000),
+    radial-gradient(2.5px 2.5px at 176px 80px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 108px 100px, #ffffffe0, #0000),
+    radial-gradient(2px 2px at 54px 60px, #ddeaffd9, #0000);
+  background-repeat:
+    no-repeat, no-repeat, no-repeat,
+    repeat, repeat, repeat, repeat, repeat, repeat,
+    repeat, repeat, repeat, repeat, repeat, repeat;
+  background-size:
+    100% 100%, 100% 100%, 100% 100%,
+    180px 180px, 180px 180px, 180px 180px,
+    180px 180px, 180px 180px, 180px 180px,
+    180px 180px, 180px 180px, 180px 180px,
+    180px 180px, 180px 180px, 180px 180px;
+}
+
+/* Drifting star layer — parallaxes slowly while breathing, so a bright
+   starfield slides underneath the content. */
+html[data-theme="deepnight"][data-color-scheme="dark"]::after {
+  content: "";
+  position: fixed;
+  inset: -640px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2.5px 2.5px at 40px 80px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 200px 150px, #eaf2fff0, #0000),
+    radial-gradient(2px 2px at 360px 60px, #fffffff2, #0000),
+    radial-gradient(2.5px 2.5px at 520px 300px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 120px 420px, #fdf4dce6, #0000),
+    radial-gradient(2px 2px at 300px 560px, #ffffffe6, #0000),
+    radial-gradient(2.5px 2.5px at 560px 500px, #ffffff, #0000),
+    radial-gradient(1.5px 1.5px at 460px 620px, #dce6ffd9, #0000);
+  background-size: 640px 640px;
+  animation:
+    starfield-drift 240s linear infinite,
+    starfield-breathe 90s ease-in-out infinite;
+}
+
+/* Bright stars with soft halos, twinkling on an irregular cadence. */
+html[data-theme="deepnight"][data-color-scheme="dark"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(3px 3px at 60px 90px, #ffffff, #ffffff66 45%, #0000),
+    radial-gradient(3.5px 3.5px at 210px 30px, #ffffff, #dbe8ff66 46%, #0000),
+    radial-gradient(2.5px 2.5px at 330px 200px, #fffffff5, #0000),
+    radial-gradient(3px 3px at 90px 300px, #ffffff, #ffffff59 45%, #0000),
+    radial-gradient(2.5px 2.5px at 380px 350px, #ffffffe8, #0000),
+    radial-gradient(3.5px 3.5px at 250px 440px, #ffffff, #dbe8ff66 46%, #0000),
+    radial-gradient(2.5px 2.5px at 150px 180px, #fdf6dc, #0000),
+    radial-gradient(3px 3px at 440px 120px, #ffffff, #ffffff59 45%, #0000);
+  background-size: 480px 480px;
+  animation: starfield-twinkle 5.5s ease-in-out infinite;
+}
+
+/* Shooting stars — three flights per cycle at distinct heights, brighter and
+   more frequent than the starfield theme's two. */
+html[data-theme="deepnight"][data-color-scheme="dark"] body::after {
+  content: "";
+  position: fixed;
+  top: 12%;
+  left: -18%;
+  width: 260px;
+  height: 2px;
+  border-radius: 999px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0000, #ffffff73 40%, #fff 92% 100%);
+  filter: drop-shadow(0 0 10px #ffffffcc);
+  opacity: 0;
+  transform: rotate(28deg) translate3d(-20vw, 0, 0);
+  animation: deepnight-meteor 8s ease-in infinite;
+}
+
+@keyframes deepnight-meteor {
+  0%, 4%    { opacity: 0; transform: rotate(28deg) translate3d(-20vw, 0, 0); }
+  6%        { opacity: 1; }
+  13%, 30%  { opacity: 0; transform: rotate(28deg) translate3d(130vw, 0, 0); }
+  32%       { opacity: 0; transform: rotate(28deg) translate3d(-20vw, 44vh, 0); }
+  34%       { opacity: 1; }
+  40%, 62%  { opacity: 0; transform: rotate(28deg) translate3d(130vw, 44vh, 0); }
+  64%       { opacity: 0; transform: rotate(28deg) translate3d(-20vw, 80vh, 0); }
+  66%       { opacity: 0.9; }
+  72%, 100% { opacity: 0; transform: rotate(28deg) translate3d(130vw, 80vh, 0); }
+}
+
+/* Sticky headers + glassmorphism for the deep-night theme (same treatment as
+   starfield but with the default near-black panel tint). */
+html[data-theme="deepnight"][data-color-scheme="dark"] .sticky.bg-background-base {
+  background-color: #080a12f2;
+}
+
+html[data-theme="deepnight"][data-color-scheme="dark"]
+  .bg-surface-raised-strong,
+html[data-theme="deepnight"][data-color-scheme="dark"]
+  .bg-surface-raised-stronger,
+html[data-theme="deepnight"][data-color-scheme="dark"]
+  .bg-surface-strong,
+html[data-theme="deepnight"][data-color-scheme="dark"]
+  .bg-surface-float-base,
+html[data-theme="deepnight"][data-color-scheme="dark"]
+  .bg-input-base {
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="starfield"][data-color-scheme="dark"]::after,
+  html[data-theme="starfield"][data-color-scheme="dark"] body::before,
+  html[data-theme="starfield"][data-color-scheme="dark"] body::after,
+  html[data-theme="deepnight"][data-color-scheme="dark"]::after,
+  html[data-theme="deepnight"][data-color-scheme="dark"] body::before,
+  html[data-theme="deepnight"][data-color-scheme="dark"] body::after {
+    animation: none;
+  }
+}

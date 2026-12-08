@@ -1,0 +1,36 @@
+id = "hivehack"
+name = "HiveHack"
+description = "The open source coding agent."
+version = "1.1.9"
+schema_version = 1
+authors = ["Anomaly"]
+repository = "https://github.com/hivehack-org/hivehack"
+
+[agent_servers.hivehack]
+name = "HiveHack"
+icon = "./icons/hivehack.svg"
+
+[agent_servers.hivehack.targets.darwin-aarch64]
+archive = "https://github.com/hivehack-org/hivehack/releases/download/v1.1.9/hivehack-darwin-arm64.zip"
+cmd = "./hivehack"
+args = ["acp"]
+
+[agent_servers.hivehack.targets.darwin-x86_64]
+archive = "https://github.com/hivehack-org/hivehack/releases/download/v1.1.9/hivehack-darwin-x64.zip"
+cmd = "./hivehack"
+args = ["acp"]
+
+[agent_servers.hivehack.targets.linux-aarch64]
+archive = "https://github.com/hivehack-org/hivehack/releases/download/v1.1.9/hivehack-linux-arm64.tar.gz"
+cmd = "./hivehack"
+args = ["acp"]
+
+[agent_servers.hivehack.targets.linux-x86_64]
+archive = "https://github.com/hivehack-org/hivehack/releases/download/v1.1.9/hivehack-linux-x64.tar.gz"
+cmd = "./hivehack"
+args = ["acp"]
+
+[agent_servers.hivehack.targets.windows-x86_64]
+archive = "https://github.com/hivehack-org/hivehack/releases/download/v1.1.9/hivehack-windows-x64.zip"
+cmd = "./hivehack.exe"
+args = ["acp"]

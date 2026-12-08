@@ -1,0 +1,36 @@
+{
+  "name": "clown-src-6k",
+  "version": "2.1.0",
+  "display_name": "Clown SRC 6K Skill (Universal)",
+  "entry": "SKILL.md",
+  "deep_entry": "skills/skill/SKILL.md",
+  "architecture": {
+    "workflow": "scope-profile-collect-normalize-prioritize-hypothesis-validate-evidence-report-replay",
+    "progressive_disclosure": true,
+    "orchestrator": "any-agent",
+    "primary_lanes": 6,
+    "expert_modules_optional": true
+  },
+  "collection": {
+    "search_mcp": [
+      "fofa",
+      "hunter",
+      "quake",
+      "threatbook",
+      "zoomeye"
+    ],
+    "page_mcp": [
+      "snoweyes"
+    ],
+    "evidence_trace_required": true,
+    "active_probe_default": false,
+    "deduplicate_before_prioritize": true
+  },
+  "safety": {
+    "authorized_only": true,
+    "minimal_impact": true,
+    "final_state_confirmation_required": true,
+    "no_secrets_in_package": true,
+    "no_media_or_office_documents": true
+  }
+}

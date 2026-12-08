@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="nav-bar">
+    <div class="nav-left">
+      <button class="nav-tab active" data-page="scanner">信息搜集</button>
+      <button class="nav-tab" data-page="fingerprint">指纹嗅探</button>
+      <button class="nav-tab" data-page="analysis">网站解析</button>
+      <button class="nav-tab" data-page="config">配置</button>
+      <button class="progress-tab">0%</button>
+    </div>
+  </div>
+  <div class="frame-nav-bar" style="display: none;">
+    <div class="frame-nav-left"></div>
+  </div>
+
+  <div class="page scanner-page active">
+    <div id="highValueSection" class="high-value-section"></div>
+    <div id="authHintsSection" class="auth-hints-section"></div>
+    <div class="container"></div>
+    <div class="dict-bar"><button id="generatePathDictBtn" class="dict-btn">生成路径字典</button><button id="generateParamDictBtn" class="dict-btn2">导出参数名</button></div>
+  </div>
+
+  <div class="page fingerprint-page">
+    <div class="container">
+      <div class="fingerprint-section"></div>
+      <div class="fw-probe-bar" id="fwProbeBar">
+        <button id="fwProbeBtn" class="fw-probe-btn">🔍 框架探隐</button>
+        <div class="fw-probe-hint" id="fwProbeHint">识别框架后探测隐藏端点</div>
+      </div>
+      <div id="fwProbeInline" class="fw-probe-inline" style="display:none">
+        <pre class="fw-probe-banner" id="fwProbeBanner"></pre>
+        <div class="fw-probe-fp-bar" id="fwProbeFpBar"></div>
+        <div class="fw-probe-toolbar">
+          <span class="fw-probe-status" id="fwProbeStatus">就绪</span>
+          <span class="fw-probe-counts"><span id="fwProbeProbed">0</span>/<span id="fwProbeTotal">0</span></span>
+          <div class="fw-probe-btns">
+            <select id="fwProbeSpeed"><option value="5">5并发</option><option value="10" selected>10并发</option><option value="20">20并发</option></select>
+            <button id="fwProbeStart" class="fw-probe-start-btn">🚀 开始探测</button>
+            <button id="fwProbeStop" class="fw-probe-stop-btn" style="display:none">⏹ 停止</button>
+            <button id="fwProbeExport" class="fw-probe-export-btn" disabled>📋 导出</button>
+          </div>
+        </div>
+        <div class="fw-probe-results" id="fwProbeResults"></div>
+        <div class="fw-probe-summary" id="fwProbeSummary" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page analysis-page">
+    <div class="container"><div class="analysis-section"></div></div>
+  </div>
+
+  <div class="page config-page">
+    <div class="container">
+      <div class="config-section">
+        <div class="config-group">
+          <h3>扫描白名单</h3>
+          <div class="config-content">以下域名网站（包括子域名）不会被扫描：</div>
+          <textarea id="whitelistInput" placeholder="输入域名，每行一个，如：&#10;example.com&#10;test.org&#10;localhost" rows="6"></textarea>
+          <div class="config-buttons"><button id="saveWhitelist" class="save-btn">保存白名单</button></div>
+        </div>
+        <div class="config-group">
+          <h3>扫描设置</h3>
+          <div class="config-item">
+            <label class="switch-wrapper"><input type="checkbox" id="dynamicScan" class="switch-input"><span class="switch-label">动态扫描</span></label>
+            <div class="config-desc">启用后将自动扫描页面动态变化的内容</div>
+          </div>
+          <div class="config-item">
+            <label class="switch-wrapper"><input type="checkbox" id="deepScan" class="switch-input"><span class="switch-label">深度扫描</span></label>
+            <div class="config-desc">启用后将递归扫描JS文件中引用的其他JS文件</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+
+  <div id="packetModal" class="packet-modal-overlay" style="display:none">
+    <div class="packet-modal">
+      <div class="packet-modal-header"><span class="packet-modal-method">GET</span><span class="packet-modal-path"></span><button class="packet-modal-close" id="packetModalClose">&times;</button></div>
+      <div class="packet-modal-bar"><span class="packet-modal-fullurl"></span><button class="packet-copy-btn" id="packetCopyRaw">复制 Raw</button><button class="packet-copy-btn" id="packetCopyBp">复制 BP</button><button class="packet-copy-btn" id="packetCopyCurl">复制 curl</button><button class="packet-copy-btn" id="packetOpenUrl">浏览器打开</button></div>
+      <div class="packet-modal-cookie-row"><span class="packet-modal-cookie-label">Cookie</span><input type="text" id="packetCookieInput" class="packet-modal-cookie-input" placeholder="粘贴Cookie"></div>
+      <div class="packet-modal-ct-row"><span class="packet-modal-ct-label">CT</span><select id="packetCtSelect" class="packet-modal-ct-select"><option value="application/x-www-form-urlencoded">x-www-form-urlencoded</option><option value="application/json">json</option><option value="multipart/form-data">multipart</option></select></div>
+      <div class="packet-modal-body-row"><span class="packet-modal-body-label">Body</span><textarea id="packetBodyInput" class="packet-modal-body-input" placeholder="POST时填写参数"></textarea></div>
+      <pre class="packet-modal-content"></pre>
+    </div>
+  </div>
+
+  <script src="framework-dicts.js"></script>
+  <script src="popup-fwprobe.js"></script>
+  <script src="popup-enhance.js"></script>
+</body>
+</html>

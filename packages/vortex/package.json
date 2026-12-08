@@ -1,0 +1,30 @@
+{
+  "name": "@hivehack-io/vortex",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Vortex - HTTP traffic engine: lossless message model, governed replay, predicate DSL, deterministic rule layer and durable traffic store",
+  "exports": {
+    ".": "./src/index.ts",
+    "./agent": "./src/agent.ts",
+    "./send": "./src/send/index.ts",
+    "./replay": "./src/replay.ts",
+    "./har": "./src/har.ts",
+    "./canary": "./src/canary.ts",
+    "./expr": "./src/expr.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

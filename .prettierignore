@@ -1,0 +1,10 @@
+sst-env.d.ts
+packages/desktop/src/bindings.ts
+# Skill markdown files have hand-tuned frontmatter / signed payloads.
+# Prettier reflows headings and code blocks which invalidates sha256 + Ed25519
+# signatures and corrupts SKILL.md frontmatter, so the whole skill tree is
+# excluded from formatting on purpose.
+.hivehack/skill/**
+**/.hivehack/skill/**
+.claude/skills/**
+.agents/skills/**

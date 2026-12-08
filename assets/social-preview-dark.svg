@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050505"/>
+      <stop offset="50%" style="stop-color:#0a0a0a"/>
+      <stop offset="100%" style="stop-color:#0d1117"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff41"/>
+      <stop offset="100%" style="stop-color:#00cc33"/>
+    </linearGradient>
+    <linearGradient id="accent2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff41;stop-opacity:0.1"/>
+      <stop offset="100%" style="stop-color:#00cc33;stop-opacity:0.1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="320" fill="url(#bg)"/>
+
+  <!-- Subtle grid -->
+  <g opacity="0.04">
+    <line x1="0" y1="40" x2="800" y2="40" stroke="#00ff41" stroke-width="1"/>
+    <line x1="0" y1="80" x2="800" y2="80" stroke="#00ff41" stroke-width="1"/>
+    <line x1="0" y1="120" x2="800" y2="120" stroke="#00ff41" stroke-width="1"/>
+    <line x1="0" y1="160" x2="800" y2="160" stroke="#00ff41" stroke-width="1"/>
+    <line x1="0" y1="200" x2="800" y2="200" stroke="#00ff41" stroke-width="1"/>
+    <line x1="0" y1="240" x2="800" y2="240" stroke="#00ff41" stroke-width="1"/>
+    <line x1="0" y1="280" x2="800" y2="280" stroke="#00ff41" stroke-width="1"/>
+    <line x1="100" y1="0" x2="100" y2="320" stroke="#00ff41" stroke-width="1"/>
+    <line x1="200" y1="0" x2="200" y2="320" stroke="#00ff41" stroke-width="1"/>
+    <line x1="300" y1="0" x2="300" y2="320" stroke="#00ff41" stroke-width="1"/>
+    <line x1="400" y1="0" x2="400" y2="320" stroke="#00ff41" stroke-width="1"/>
+    <line x1="500" y1="0" x2="500" y2="320" stroke="#00ff41" stroke-width="1"/>
+    <line x1="600" y1="0" x2="600" y2="320" stroke="#00ff41" stroke-width="1"/>
+    <line x1="700" y1="0" x2="700" y2="320" stroke="#00ff41" stroke-width="1"/>
+  </g>
+
+  <!-- HiveHack Logo -->
+  <g transform="translate(362, 54) scale(1.22)" fill="#00ff41">
+    <path fill-rule="evenodd" d="M 57.11 46.50 L 32.00 61.00 L 6.89 46.50 L 6.89 17.50 L 32.00 3.00 L 57.11 17.50 Z M 51.92 43.50 L 32.00 55.00 L 12.08 43.50 L 12.08 20.50 L 32.00 9.00 L 51.92 20.50 Z"/>
+    <path d="M 36.80 15.40 L 24.80 31.80 L 30.40 31.80 L 26.40 45.80 L 39.60 29.00 L 33.60 29.00 Z"/>
+  </g>
+
+  <!-- Title -->
+  <text x="400" y="148" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5">HiveHack</text>
+
+  <!-- Subtitle -->
+  <text x="400" y="174" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="400">Autonomous Offensive Security Agent</text>
+
+  <!-- Accent line -->
+  <rect x="350" y="186" width="100" height="2" rx="1" fill="url(#accent)" opacity="0.6"/>
+
+  <!-- Stats pills -->
+  <g transform="translate(400, 210)" text-anchor="middle">
+    <rect x="-228" y="-14" width="100" height="28" rx="14" fill="url(#accent2)" stroke="#00ff41" stroke-width="1" opacity="0.8"/>
+    <text x="-178" y="5" fill="#00ff41" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">8 Agents</text>
+
+    <rect x="-116" y="-14" width="105" height="28" rx="14" fill="url(#accent2)" stroke="#00ff41" stroke-width="1" opacity="0.8"/>
+    <text x="-63" y="5" fill="#00ff41" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">45+ Tools</text>
+
+    <rect x="1" y="-14" width="110" height="28" rx="14" fill="url(#accent2)" stroke="#00ff41" stroke-width="1" opacity="0.8"/>
+    <text x="56" y="5" fill="#00ff41" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Any LLM</text>
+
+    <rect x="123" y="-14" width="105" height="28" rx="14" fill="url(#accent2)" stroke="#00ff41" stroke-width="1" opacity="0.8"/>
+    <text x="175" y="5" fill="#00ff41" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">6 MCP Adapters</text>
+  </g>
+
+  <!-- Feature keywords -->
+  <text x="400" y="270" text-anchor="middle" fill="#475569" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" letter-spacing="0.5">
+    Pentest  ·  OWASP WSTG  ·  Bug Bounty  ·  Red Team  ·  MCP  ·  Bolt  ·  Multi-LLM
+  </text>
+
+  <!-- Top border accent -->
+  <rect x="0" y="0" width="800" height="3" fill="url(#accent)"/>
+
+  <!-- Bottom border accent -->
+  <rect x="0" y="317" width="800" height="3" fill="url(#accent)" opacity="0.3"/>
+</svg>

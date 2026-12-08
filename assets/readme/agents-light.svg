@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="660" viewBox="0 0 1240 660" role="img">
+<rect width="1240" height="660" fill="#ffffff"/>
+<defs><marker id="arw-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8c959f"/></marker></defs>
+<text x="40" y="54" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="26" font-weight="700" fill="#1f2328" text-anchor="start">智能体协同</text>
+<text x="40" y="82" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="14" font-weight="400" fill="#59636e" text-anchor="start">主智能体统一调度，领域智能体并行推进，proxy-agent 负责逐类验证</text>
+<rect x="420" y="104" width="400" height="88" rx="14" ry="14" fill="#ffffff" stroke="#0a8f5b" stroke-width="2"/>
+<text x="620" y="138" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">hivehack 主智能体</text>
+<text x="620" y="166" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="middle">目标拆解 · 任务分派 · 结果收敛</text>
+<rect x="40" y="240" width="440" height="300" rx="16" ry="16" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<rect x="760" y="240" width="440" height="300" rx="16" ry="16" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="62" y="272" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#59636e" text-anchor="start">领域智能体</text>
+<text x="782" y="272" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#59636e" text-anchor="start">proxy-agent 专项验证</text>
+<rect x="62" y="292" width="196" height="68" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="78" y="320" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">info-gathering</text>
+<text x="78" y="342" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">侦察与资产测绘</text>
+<rect x="278" y="292" width="196" height="68" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="294" y="320" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">web-application</text>
+<text x="294" y="342" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">OWASP WSTG 全流程</text>
+<rect x="62" y="372" width="196" height="68" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="78" y="400" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">api-unauth-testing</text>
+<text x="78" y="422" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">未授权 / 越权</text>
+<rect x="278" y="372" width="196" height="68" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="294" y="400" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">cloud-security</text>
+<text x="294" y="422" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">云配置与暴露面</text>
+<rect x="62" y="452" width="196" height="68" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="78" y="480" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">internal-network</text>
+<text x="78" y="502" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">AD / 横向移动</text>
+<rect x="278" y="452" width="196" height="68" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="294" y="480" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13" font-weight="600" fill="#1f2328" text-anchor="start">mobile-application</text>
+<text x="294" y="502" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">Android / iOS 分析</text>
+<rect x="782" y="292" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="804" cy="316" r="4" fill="#0a8f5b"/>
+<text x="820" y="321" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">IDOR</text>
+<rect x="998" y="292" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="1020" cy="316" r="4" fill="#0a8f5b"/>
+<text x="1036" y="321" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">授权绕过</text>
+<rect x="782" y="350" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="804" cy="374" r="4" fill="#0a8f5b"/>
+<text x="820" y="379" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">批量赋值</text>
+<rect x="998" y="350" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="1020" cy="374" r="4" fill="#0a8f5b"/>
+<text x="1036" y="379" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">注入</text>
+<rect x="782" y="408" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="804" cy="432" r="4" fill="#0a8f5b"/>
+<text x="820" y="437" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">认证</text>
+<rect x="998" y="408" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="1020" cy="432" r="4" fill="#0a8f5b"/>
+<text x="1036" y="437" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">业务逻辑</text>
+<rect x="782" y="466" width="196" height="48" rx="10" ry="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<circle cx="804" cy="490" r="4" fill="#0a8f5b"/>
+<text x="820" y="495" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="12.5" font-weight="500" fill="#1f2328" text-anchor="start">SSRF</text>
+<path d="M 560 192 L 560 218 L 260 218 L 260 240" fill="none" stroke="#8c959f" stroke-width="2" marker-end="url(#arw-light)"/>
+<path d="M 680 192 L 680 218 L 980 218 L 980 240" fill="none" stroke="#8c959f" stroke-width="2" marker-end="url(#arw-light)"/>
+<rect x="40" y="572" width="1160" height="56" rx="12" ry="12" fill="#eef2f6" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="620" y="606" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif" font-size="13.5" font-weight="500" fill="#59636e" text-anchor="middle">产出：证据矩阵 · 漏洞库 · 攻击路径图谱 · 结构化报告</text>
+<path d="M 260 540 L 260 572" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arw-light)"/>
+<path d="M 980 540 L 980 572" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arw-light)"/>
+</svg>

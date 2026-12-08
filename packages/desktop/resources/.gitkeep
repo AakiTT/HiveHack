@@ -1,0 +1,1 @@
+# Platform binaries are placed into bin/ at build time by scripts/copy-resources.mjs

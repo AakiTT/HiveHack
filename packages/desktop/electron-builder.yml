@@ -1,0 +1,145 @@
+appId: io.hivehack.desktop
+productName: HiveHack
+copyright: Copyright (c) 2025 HiveHack
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+directories:
+  output: release
+  buildResources: resources
+
+# Files that go inside the asar archive (the Electron main + preload bundles).
+files:
+  - dist/main/**/*
+  - package.json
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!**/node_modules/*/{test,tests,__tests__,docs,doc}/**"
+  - "!**/*.map"
+
+# Heavy or platform-specific payloads (sidecar binary, web assets) live next
+# to the asar in `resources/` so they can be exec'd / mmap'd without first
+# being unpacked. extraResources is copied verbatim into process.resourcesPath.
+extraResources:
+  # Default desktop-pet sprites. The hivehack server seeds these into the
+  # user's data dir on first launch (see packages/hivehack/src/server/routes/pet.ts).
+  - from: ../../pet
+    to: pet
+    filter: ["**/*"]
+  # Built-in skill library. The sidecar looks for HIVEHACK_RESOURCES_PATH/skill
+  # at runtime (passed via env by sidecar.ts). Without this the skills menu is
+  # empty in packaged builds because import.meta.dir resolves to bunfs:// in
+  # compiled Bun binaries and the XDG data dir is empty on a fresh install.
+  - from: ../../.hivehack/skill
+    to: skill
+    filter: ["**/*"]
+
+asar: true
+asarUnpack:
+  - "**/*.node"
+
+# Re-apply +x to the sidecar binary inside the bundle. On Windows hosts NTFS
+# strips unix perms, so the Linux/mac sidecar would otherwise be non-executable.
+afterPack: scripts/after-pack.cjs
+
+protocols:
+  - name: HiveHack Deep Link
+    schemes: [hivehack]
+
+# ---------------- Windows ---------------------------------------------------
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.ico
+  signAndEditExecutable: true
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+  extraResources:
+    - from: resources/bin
+      to: bin
+      filter:
+        - "web/**/*"
+        - "hackbrowser-worker.js"
+        - "node_modules/**/*"
+        - "package.json"
+        - "hivehack.exe"
+        - "hivehack-win32-x64.exe"
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: HiveHack
+
+# ---------------- macOS -----------------------------------------------------
+mac:
+  executableName: HiveHack
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  icon: resources/icon.icns
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+  extraResources:
+    - from: resources/bin
+      to: bin
+      filter:
+        - "web/**/*"
+        - "hackbrowser-worker.js"
+        - "node_modules/**/*"
+        - "package.json"
+        - "hivehack"
+        - "hivehack-darwin-x64"
+        - "hivehack-darwin-arm64"
+
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+
+# ---------------- Linux -----------------------------------------------------
+linux:
+  executableName: HiveHack
+  # tar.gz only — both AppImage (needs prebuilt mksquashfs from GitHub) and
+  # deb (needs the Ruby `fpm` gem in PATH) require external native tools that
+  # aren't readily available on Windows hosts. tar.gz is fully self-contained
+  # and works on every Linux distro: just extract and run the binary inside.
+  # If building on a real Linux box you can add back:
+  #   - { target: AppImage, arch: [x64] }
+  #   - { target: deb,      arch: [x64] }
+  target:
+    - target: tar.gz
+      arch: [x64]
+  category: Development
+  icon: resources/icon.png
+  maintainer: HiveHack <dev@hivehack.io>
+  vendor: HiveHack
+  synopsis: HiveHack desktop client
+  desktop:
+    StartupWMClass: HiveHack
+  extraResources:
+    - from: resources/bin
+      to: bin
+      filter:
+        - "web/**/*"
+        - "hackbrowser-worker.js"
+        - "node_modules/**/*"
+        - "package.json"
+        - "hivehack"
+        - "hivehack-linux-x64"
+
+# ---------------- Publish (auto-update feed) --------------------------------
+# Uncomment and configure when you have a release channel.
+# publish:
+#   - provider: github
+#     owner: hivehack-org
+#     repo: hivehack
+#     releaseType: release

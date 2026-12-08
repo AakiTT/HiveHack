@@ -1,0 +1,78 @@
+# 若依(RuoYi)框架越权接口 — 普通用户登录即可访问的管理员接口
+# 规律: 若依只校验登录态，不校验角色权限
+
+# === 用户管理 (含密码+salt) ===
+system/user/list
+system/user/export
+system/user/importData
+system/user/importTemplate
+
+# === 角色管理 ===
+system/role/list
+system/role/export
+
+# === 部门管理 ===
+system/dept/list
+system/dept/export
+
+# === 岗位管理 ===
+system/post/list
+system/post/export
+
+# === 字典管理 ===
+system/dict/data/list
+system/dict/type/list
+
+# === 菜单管理 ===
+system/menu/list
+system/menu/export
+
+# === 通知公告 ===
+system/notice/list
+
+# === 系统配置 (初始密码/验证码开关等) ===
+system/config/list
+system/config/export
+
+# === 监控中心 (在线用户+JSESSIONID劫持) ===
+monitor/online/list
+monitor/logininfor/list
+monitor/operlog/list
+monitor/job/list
+monitor/server
+
+# === 定时任务 (RCE高风险) ===
+monitor/job/list
+
+# === 代码生成 (数据库操作) ===
+tool/gen/list
+tool/gen/createTable
+
+# === Druid监控 ===
+druid/index.html
+druid/login.html
+druid/websession.html
+druid/datasource.html
+druid/weburi.html
+druid/sql.html
+
+# === Swagger文档 ===
+swagger-ui.html
+swagger-ui/index.html
+swagger-resources
+v2/api-docs
+v3/api-docs
+doc.html
+
+# === 通用登录相关 ===
+captchaImage
+getInfo
+getRouters
+login
+register
+
+# === RuoYi特有 (res.pes.sch.id等) ===
+system/user/resetPwd
+system/user/profile
+dev-api/
+prod-api/

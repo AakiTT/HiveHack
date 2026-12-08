@@ -1,0 +1,7 @@
+{
+  "id": "eva-coder",
+  "displayName": "EVA Coder",
+  "description": "A glossy white EVA-inspired software developer pet with blue coding accents.",
+  "spritesheetPath": "spritesheet.webp",
+  "kind": "creature"
+}

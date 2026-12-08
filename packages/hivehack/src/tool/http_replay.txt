@@ -1,0 +1,25 @@
+治理式 HTTP 重放（HiveHack 2.0 Vortex 引擎能力）。
+
+用途：对已采集流量中的请求做字段级变异后重放，用于验证漏洞、构造 PoC、对比 baseline/exploit 差异。
+与 bash + curl 不同，本工具：
+- 使用无损 HTTP 消息模型，保留 Header 顺序、大小写、重复头，且**不归一化** target（..、%2e、// 原样发出），
+  因此路径混淆、请求走私、Host 头覆盖等测试是真实字节语义；
+- 支持 query / header / cookie / body（含 JSON dot-path）/ path / method 的字段级变异，
+  每个值可叠加 11 种编码管线（url / url-double / base64 / hex / html-dec / unicode / upper / lower 等），用于 WAF 绕过验证；
+- 全部发送受治理：会话级 5000 请求硬预算（防自 DoS）、每主机熔断器、令牌桶限速（默认 5 rps）、
+  AIMD 并发反馈、仅幂等方法重试、单次响应体 5MB 上限、超时可中止；
+- 默认拒绝重放未采集过的主机（scope guard），防止把流量打到范围外目标；
+- 返回单引号包裹的 curl 等价命令作为可复现证据。
+
+参数说明：
+- url：绝对 URL（http/https），决定 origin；structured 模式下同时决定 method/target/headers/body。
+- raw_request：可选。提供时走 byte-exact 原始 TCP/TLS 通道，原样发送这些字节（不做任何归一化）。
+  此时 url 仅用于解析 host/port/TLS。
+- mutations：有序变异列表，按给定顺序生效；value 会先经过 encode 管线再写入。
+- canary_token：可选，检测该 token 是否在本次响应中原样/HTML 编码反射。
+- baseline / exploit 差异请分两次调用并自行对比响应；每次调用都会返回 curl 证据。
+
+安全约束（与项目安全规范一致）：
+- 只允许当前会话已采集的主机；会话内没有任何采集记录时会放行但明确标注 scope=unbounded。
+- 请求与响应证据仅回显在工具输出中，不会自动删除、脱敏或清理；如需清理由用户明确指示。
+- 不跟随 3xx 重定向（默认），保证重定向类测试可见；可用 follow_redirects 显式开启。

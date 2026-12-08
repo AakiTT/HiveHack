@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;" />
+    <title>HiveHack — Loading</title>
+    <style>
+      :root {
+        --bg-0: #020408;
+        --bg-1: #050a14;
+        --cyan: #21e6e6;
+        --cyan-soft: rgba(33, 230, 230, 0.45);
+        --magenta: #b549ff;
+        --green: #2ecc71;
+        --orange: #ff8a4c;
+        --text-100: #e2f1ff;
+        --text-50: rgba(226, 241, 255, 0.65);
+        --text-30: rgba(226, 241, 255, 0.35);
+        --card-bg: rgba(8, 16, 30, 0.75);
+        --card-border: rgba(33, 230, 230, 0.2);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; width: 100vw; height: 100vh;
+        overflow: hidden;
+        background: radial-gradient(ellipse at center, var(--bg-1) 0%, var(--bg-0) 70%);
+        font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: var(--text-100);
+        user-select: none;
+        -webkit-app-region: drag;
+      }
+      /* Cyber Grid Overlay */
+      .cyber-grid {
+        position: fixed;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(33, 230, 230, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(33, 230, 230, 0.02) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-position: center;
+        z-index: 0;
+        pointer-events: none;
+      }
+      /* Scanlines Overlay */
+      .scanlines {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(
+          rgba(18, 16, 16, 0) 50%, 
+          rgba(0, 0, 0, 0.08) 50%
+        );
+        background-size: 100% 4px;
+        z-index: 10;
+        pointer-events: none;
+        opacity: 0.55;
+      }
+      /* Rotating decorative cyber ring around the logo */
+      .cyber-ring {
+        position: absolute;
+        width: 140px; height: 140px;
+        border: 1px dashed rgba(33, 230, 230, 0.22);
+        border-radius: 50%;
+        animation: rotate-ring 20s linear infinite;
+        pointer-events: none;
+        top: calc(50% - 70px);
+        left: calc(50% - 70px);
+      }
+      @keyframes rotate-ring {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      /* Star field — generated at runtime via JS for variety */
+      #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.6;
+        animation: twinkle var(--dur) ease-in-out infinite;
+        animation-delay: var(--delay);
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.15; transform: scale(0.8); }
+        50% { opacity: 0.95; transform: scale(1.1); }
+      }
+      /* Slow drifting shooting star */
+      .meteor {
+        position: fixed;
+        top: -10px;
+        left: 50%;
+        width: 1px;
+        height: 80px;
+        background: linear-gradient(to bottom, transparent, rgba(33,230,230,0.6), transparent);
+        transform: rotate(35deg);
+        animation: meteor 7s linear infinite;
+        opacity: 0;
+        z-index: 0;
+      }
+      .meteor.b { left: 75%; animation-delay: 3s; animation-duration: 9s; }
+      @keyframes meteor {
+        0% { transform: translate(-200px, -100px) rotate(35deg); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: translate(700px, 700px) rotate(35deg); opacity: 0; }
+      }
+
+      /* Canvas for 3D particles */
+      #particles-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+      }
+      
+      /* Layout */
+      .stage {
+        position: relative;
+        z-index: 1;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        height: 100vh; padding: 48px 32px;
+      }
+
+      /* Shield */
+      .hero { position: relative; width: 220px; height: 220px; }
+
+      .shield-wrap {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        animation: float 4s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+      .shield {
+        width: 96px; height: 96px;
+        filter:
+          drop-shadow(0 0 12px rgba(33, 230, 230, 0.55))
+          drop-shadow(0 0 24px rgba(33, 230, 230, 0.25));
+      }
+      .shield path.body {
+        fill: rgba(33, 230, 230, 0.1);
+        stroke: var(--cyan);
+        stroke-width: 2.5;
+        animation: pulse-stroke 2.4s ease-in-out infinite;
+      }
+      .shield path.h-mark {
+        fill: var(--cyan);
+        animation: pulse-stroke 2.4s 2s ease-in-out infinite;
+      }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      @keyframes fadeIn { to { opacity: 1; } }
+      @keyframes pulse-stroke {
+        0%, 100% { filter: drop-shadow(0 0 0 var(--cyan-soft)); opacity: 0.95; }
+        50% { opacity: 1; }
+      }
+
+      /* Title */
+      .title {
+        margin: 36px 0 6px;
+        font-size: 42px;
+        font-weight: 800;
+        letter-spacing: 10px;
+        background: linear-gradient(135deg, var(--cyan) 20%, var(--magenta) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 15px rgba(33, 230, 230, 0.45));
+        animation: glow 3s ease-in-out infinite alternate;
+      }
+      @keyframes glow {
+        from { filter: drop-shadow(0 0 8px rgba(33,230,230,0.35)) drop-shadow(0 0 16px rgba(181,73,255,0.2)); }
+        to   { filter: drop-shadow(0 0 16px rgba(33,230,230,0.65)) drop-shadow(0 0 32px rgba(181,73,255,0.4)); }
+      }
+      .subtitle {
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: 6px;
+        color: var(--text-50);
+      }
+
+      /* Progress */
+      .progress {
+        margin-top: 28px;
+        width: 460px; max-width: 70vw;
+        display: flex; flex-direction: column; align-items: center;
+      }
+      .bar {
+        position: relative;
+        width: 100%; height: 6px;
+        background: rgba(10, 18, 32, 0.7);
+        border: 1.2px solid rgba(33, 230, 230, 0.16);
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+        padding: 0.5px;
+      }
+      .fill {
+        position: absolute; left: 0.5px; top: 0.5px; bottom: 0.5px;
+        width: 0%;
+        background: linear-gradient(90deg, rgba(33, 230, 230, 0.4) 0%, var(--cyan) 75%, #ffffff 100%);
+        border-radius: 4px;
+        box-shadow: 0 0 14px var(--cyan);
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .fill::after {
+        content: "";
+        position: absolute; right: 0; top: 0; height: 100%; width: 24px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65));
+      }
+      .progress .meta {
+        margin-top: 12px;
+        font-size: 11.5px;
+        letter-spacing: 1px;
+        color: var(--text-50);
+        display: flex; gap: 8px; align-items: center;
+      }
+      .pulse-dot {
+        width: 6px; height: 6px;
+        background-color: var(--green);
+        border-radius: 50%;
+        box-shadow: 0 0 8px var(--green);
+        animation: a31-pulse-dot 1.5s ease-in-out infinite;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+      @keyframes a31-pulse-dot {
+        0%, 100% { opacity: 0.35; transform: scale(0.85); }
+        50% { opacity: 1; transform: scale(1.15); }
+      }
+      .progress .pct {
+        color: var(--cyan);
+        font-weight: 600;
+        min-width: 38px;
+      }
+
+      /* Footer */
+      footer {
+        position: absolute; bottom: 16px; left: 0; right: 0;
+        text-align: center;
+        color: var(--text-30);
+        font-size: 11px;
+        letter-spacing: 2px;
+      }
+      footer span { margin: 0 8px; opacity: 0.6; }
+
+      /* Fade-out when main window is ready */
+      body.fade-out { animation: fadeOut 0.45s ease forwards; }
+      @keyframes fadeOut { to { opacity: 0; transform: scale(1.02); } }
+
+      /* Disclaimer overlay */
+      .disclaimer-mask {
+        position: fixed; inset: 0;
+        background: rgba(2, 6, 14, 0.72);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        animation: maskIn 0.35s ease forwards;
+        -webkit-app-region: no-drag;
+      }
+      .disclaimer-mask.show { display: flex; }
+      @keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
+      .disclaimer {
+        width: 560px; max-width: 86vw; max-height: 82vh;
+        padding: 28px 32px 24px;
+        background: linear-gradient(160deg, rgba(13, 22, 38, 0.96) 0%, rgba(8, 14, 26, 0.96) 100%);
+        border: 1px solid rgba(33, 230, 230, 0.25);
+        border-radius: 14px;
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 30px 80px rgba(0,0,0,0.55), 0 0 60px rgba(33, 230, 230, 0.18);
+        color: var(--text-100);
+        display: flex; flex-direction: column;
+        transform: translateY(12px) scale(0.98);
+        opacity: 0;
+        animation: cardIn 0.45s 0.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes cardIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+      .disclaimer h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        color: var(--cyan);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .disclaimer h2 .warn-ico {
+        width: 22px; height: 22px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%;
+        background: rgba(255, 138, 76, 0.18);
+        color: var(--orange);
+        font-size: 14px; font-weight: 700;
+        border: 1px solid rgba(255, 138, 76, 0.45);
+      }
+      .disclaimer .sub {
+        margin: 0 0 16px;
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: var(--text-50);
+      }
+      .disclaimer .body {
+        flex: 1 1 auto;
+        overflow: auto;
+        font-size: 13px;
+        line-height: 1.75;
+        color: var(--text-100);
+        padding-right: 4px;
+      }
+      .disclaimer .body p { margin: 0 0 10px; }
+      .disclaimer .body ul { margin: 6px 0 12px; padding-left: 22px; }
+      .disclaimer .body li { margin: 2px 0; }
+      .disclaimer .body strong { color: var(--orange); font-weight: 600; }
+      .disclaimer .body .em { color: var(--cyan); }
+      .disclaimer .agree {
+        display: flex; align-items: center; gap: 10px;
+        margin: 14px 0 4px;
+        font-size: 13px;
+        color: var(--text-100);
+        cursor: pointer;
+        user-select: none;
+        -webkit-app-region: no-drag;
+      }
+      .disclaimer .agree input {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 16px; height: 16px;
+        border: 1.5px solid rgba(33, 230, 230, 0.55);
+        border-radius: 4px;
+        background: rgba(33, 230, 230, 0.06);
+        cursor: pointer;
+        position: relative;
+        flex-shrink: 0;
+        transition: all 0.18s ease;
+      }
+      .disclaimer .agree input:checked {
+        background: var(--cyan);
+        border-color: var(--cyan);
+        box-shadow: 0 0 8px rgba(33, 230, 230, 0.55);
+      }
+      .disclaimer .agree input:checked::after {
+        content: "";
+        position: absolute;
+        left: 4px; top: 1px;
+        width: 4px; height: 9px;
+        border: solid #04070d;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .disclaimer .actions {
+        display: flex; gap: 12px; justify-content: flex-end;
+        margin-top: 14px;
+      }
+      .disclaimer button {
+        -webkit-app-region: no-drag;
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-100);
+        padding: 8px 18px;
+        font-size: 13px;
+        letter-spacing: 1px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.18s ease;
+      }
+      .disclaimer button:hover { background: rgba(255, 255, 255, 0.09); }
+      .disclaimer button.primary {
+        background: linear-gradient(135deg, var(--cyan) 0%, #1ab8c7 100%);
+        border-color: transparent;
+        color: #04070d;
+        font-weight: 600;
+        box-shadow: 0 0 16px rgba(33, 230, 230, 0.45);
+      }
+      .disclaimer button.primary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+        filter: grayscale(0.4);
+      }
+      .disclaimer button.primary:not(:disabled):hover {
+        box-shadow: 0 0 22px rgba(33, 230, 230, 0.7);
+        transform: translateY(-1px);
+      }
+      .disclaimer button.danger:hover {
+        background: rgba(255, 90, 90, 0.16);
+        border-color: rgba(255, 90, 90, 0.45);
+        color: #ff8a8a;
+      }
+
+      /* ---- Custom titlebar (frameless window) ---- */
+      .titlebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 32px;
+        z-index: 1000;
+        -webkit-app-region: drag;
+        display: flex;
+        justify-content: flex-end;
+        align-items: stretch;
+        pointer-events: auto;
+      }
+      .titlebar .btn {
+        -webkit-app-region: no-drag;
+        width: 46px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+        font-family: inherit;
+        padding: 0;
+      }
+      .titlebar .btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+      .titlebar .btn.close:hover {
+        background: #e81123;
+        color: #fff;
+      }
+      .titlebar .btn svg {
+        width: 12px;
+        height: 12px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="cyber-grid"></div>
+    <div id="stars"></div>
+    <div class="meteor a"></div>
+    <div class="meteor b"></div>
+    <div class="scanlines"></div>
+
+    <!-- Frameless-window titlebar controls (minimize + close). Hooked up to
+         window.hivehackDesktop in the script block below. -->
+    <div class="titlebar" aria-hidden="true">
+      <button type="button" class="btn min" id="tb-min" title="最小化" aria-label="最小化">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
+          <line x1="2" y1="6" x2="10" y2="6" />
+        </svg>
+      </button>
+      <button type="button" class="btn close" id="tb-close" title="关闭" aria-label="关闭">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
+          <line x1="2" y1="2" x2="10" y2="10" />
+          <line x1="10" y1="2" x2="2" y2="10" />
+        </svg>
+      </button>
+    </div>
+
+    <main class="stage">
+      <div class="hero">
+        <div class="cyber-ring"></div>
+        <div class="shield-wrap">
+          <svg class="shield" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="body" d="M 57.11 46.50 L 32.00 61.00 L 6.89 46.50 L 6.89 17.50 L 32.00 3.00 L 57.11 17.50 Z" stroke-linejoin="miter"/>
+            <path class="h-mark" d="M 36.80 15.40 L 24.80 31.80 L 30.40 31.80 L 26.40 45.80 L 39.60 29.00 L 33.60 29.00 Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="title">HiveHack</h1>
+      <p class="subtitle">AI 驱动的安全智能体</p>
+
+      <div class="progress">
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <div class="meta">
+          <span class="pct" id="pct">0%</span>
+          <span class="pulse-dot"></span>
+          <span id="msg">准备就绪...</span>
+        </div>
+      </div>
+    </main>
+
+    <div class="disclaimer-mask" id="disclaimer-mask">
+      <div class="disclaimer" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
+        <h2 id="disclaimer-title"><span class="warn-ico">!</span>免责声明 / Disclaimer</h2>
+        <p class="sub">USAGE AGREEMENT — 请仔细阅读后再继续</p>
+        <div class="body">
+          <p>本工具 <span class="em">HiveHack</span> 为 AI 驱动的安全研究智能体，<strong>仅限</strong>用于以下场景：</p>
+          <ul>
+            <li>官方授权的 <span class="em">CTF</span> 比赛与靶场训练</li>
+            <li>您本人完全拥有所有权或已获得 <span class="em">书面授权</span> 的目标资产</li>
+            <li>合规的安全研究与教育用途</li>
+          </ul>
+          <p><strong>严禁</strong>将本工具用于任何未经明确授权的网络渗透、漏洞利用、扫描或攻击行为。</p>
+          <p>因违规使用本工具所造成的一切 <strong>法律责任、经济损失及一切后果</strong>，均由使用者本人独立承担，与本工具的开发者及分发者无关。</p>
+          <p>点击「我已阅读并同意」即表示您完全理解并接受上述全部条款。</p>
+        </div>
+        <label class="agree">
+          <input type="checkbox" id="disclaimer-agree" />
+          我已仔细阅读并同意上述全部条款
+        </label>
+        <div class="actions">
+          <button class="danger" id="disclaimer-reject" type="button">拒绝并退出</button>
+          <button class="primary" id="disclaimer-accept" type="button" disabled>我已阅读并同意</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ----- 3D Particle Sphere ------------------------------------------
+      const canvas = document.getElementById("particles-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+
+      window.addEventListener("resize", () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      });
+
+      const particles = [];
+      const particleCount = 200;
+      const sphereRadius = Math.min(width, height) * 0.35;
+      const fov = 300;
+
+      // Initialize particles in a sphere
+      for (let i = 0; i < particleCount; i++) {
+        // Use spherical coordinates for uniform distribution
+        const theta = Math.random() * 2 * Math.PI;
+        const phi = Math.acos(Math.random() * 2 - 1);
+        const r = sphereRadius * (0.8 + Math.random() * 0.2); // slight shell thickness
+
+        const x = r * Math.sin(phi) * Math.cos(theta);
+        const y = r * Math.sin(phi) * Math.sin(theta);
+        const z = r * Math.cos(phi);
+
+        particles.push({ x, y, z, originalZ: z });
+      }
+
+      let rotationX = 0;
+      let rotationY = 0;
+
+      function drawParticles() {
+        ctx.clearRect(0, 0, width, height);
+
+        rotationX += 0.001;
+        rotationY += 0.002;
+
+        const cx = width / 2;
+        const cy = height / 2;
+
+        const cosX = Math.cos(rotationX);
+        const sinX = Math.sin(rotationX);
+        const cosY = Math.cos(rotationY);
+        const sinY = Math.sin(rotationY);
+
+        for (let i = 0; i < particleCount; i++) {
+          const p = particles[i];
+
+          // Rotate around X
+          let y1 = p.y * cosX - p.z * sinX;
+          let z1 = p.y * sinX + p.z * cosX;
+
+          // Rotate around Y
+          let x2 = p.x * cosY + z1 * sinY;
+          let z2 = -p.x * sinY + z1 * cosY;
+
+          // Project to 2D
+          const scale = fov / (fov + z2);
+          const x2d = cx + x2 * scale;
+          const y2d = cy + y1 * scale;
+
+          // Depth-based opacity and size
+          const zDepth = (z2 + sphereRadius) / (2 * sphereRadius); // 0 (back) to 1 (front)
+          const opacity = 0.1 + zDepth * 0.8;
+          const size = Math.max(0.5, scale * 2);
+
+          ctx.beginPath();
+          ctx.arc(x2d, y2d, size, 0, Math.PI * 2);
+          // Color mix between cyan and magenta based on depth
+          ctx.fillStyle = `rgba(33, 230, 230, ${opacity})`;
+          ctx.fill();
+
+          // Connect nearby particles in the front
+          if (zDepth > 0.6) {
+             for(let j = i + 1; j < particleCount; j+=3) { // optimization: skip some
+                const p2 = particles[j];
+                let y1_2 = p2.y * cosX - p2.z * sinX;
+                let z1_2 = p2.y * sinX + p2.z * cosX;
+                let x2_2 = p2.x * cosY + z1_2 * sinY;
+                let z2_2 = -p2.x * sinY + z1_2 * cosY;
+                
+                const zDepth2 = (z2_2 + sphereRadius) / (2 * sphereRadius);
+                if(zDepth2 > 0.6) {
+                   const dx = x2 - x2_2;
+                   const dy = y1 - y1_2;
+                   const dz = z2 - z2_2;
+                   const distSq = dx*dx + dy*dy + dz*dz;
+                   if (distSq < 15000) {
+                      const scale2 = fov / (fov + z2_2);
+                      const x2d_2 = cx + x2_2 * scale2;
+                      const y2d_2 = cy + y1_2 * scale2;
+                      ctx.beginPath();
+                      ctx.moveTo(x2d, y2d);
+                      ctx.lineTo(x2d_2, y2d_2);
+                      ctx.strokeStyle = `rgba(196, 93, 255, ${(1 - distSq/15000) * 0.25})`;
+                      ctx.lineWidth = 0.5;
+                      ctx.stroke();
+                   }
+                }
+             }
+          }
+        }
+      }
+
+      // ----- starfield ---------------------------------------------------
+      const starsHost = document.getElementById("stars")
+      const STAR_COUNT = Math.min(180, Math.floor((width * height) / 9000))
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const s = document.createElement("div")
+        s.className = "star"
+        const size = Math.random() < 0.85 ? 1 : 2
+        s.style.width = size + "px"
+        s.style.height = size + "px"
+        s.style.left = Math.random() * 100 + "%"
+        s.style.top = Math.random() * 100 + "%"
+        s.style.setProperty("--dur", (2 + Math.random() * 4).toFixed(2) + "s")
+        s.style.setProperty("--delay", (Math.random() * 4).toFixed(2) + "s")
+        starsHost.appendChild(s)
+      }
+
+      // ----- progress API exposed to the main process ---------------------
+      const fill = document.getElementById("fill")
+      const pctEl = document.getElementById("pct")
+      const msgEl = document.getElementById("msg")
+      let _displayed = 0
+      let _target = 0
+      let _raf = null
+
+      function tick() {
+        drawParticles();
+
+        _displayed += (_target - _displayed) * 0.18
+        if (Math.abs(_target - _displayed) < 0.2) _displayed = _target
+        const v = Math.round(_displayed)
+        fill.style.width = v + "%"
+        pctEl.textContent = v + "%"
+
+        _raf = requestAnimationFrame(tick)
+      }
+      
+      _raf = requestAnimationFrame(tick)
+
+      window.__hivehackSplash = function (pct, msg) {
+        if (typeof pct === "number") {
+          _target = Math.max(0, Math.min(100, pct))
+        }
+        if (typeof msg === "string") msgEl.textContent = msg
+      }
+      window.__hivehackSplashFadeOut = function () {
+        document.body.classList.add("fade-out")
+      }
+      window.__hivehackSplashSetVersion = function (v) {
+        const el = document.getElementById("ver")
+        if (el && v) el.textContent = "v" + v
+      }
+
+      // ----- titlebar buttons --------------------------------------------
+      ;(function bindTitlebar() {
+        const api = window.hivehackDesktop
+        const min = document.getElementById("tb-min")
+        const close = document.getElementById("tb-close")
+        if (min) min.addEventListener("click", function () {
+          if (api && api.minimizeWindow) api.minimizeWindow()
+        })
+        if (close) close.addEventListener("click", function () {
+          if (api && api.closeWindow) api.closeWindow()
+          else window.close()
+        })
+      })()
+
+      // ----- disclaimer gate ----------------------------------------------
+      // Returns a Promise<boolean>: true = user accepted, false = user rejected.
+      // The main process awaits this via webContents.executeJavaScript.
+      window.__hivehackSplashAwaitDisclaimer = function () {
+        return new Promise(function (resolve) {
+          const mask = document.getElementById("disclaimer-mask")
+          const chk = document.getElementById("disclaimer-agree")
+          const btnAccept = document.getElementById("disclaimer-accept")
+          const btnReject = document.getElementById("disclaimer-reject")
+          mask.classList.add("show")
+
+          chk.addEventListener("change", function () {
+            btnAccept.disabled = !chk.checked
+          })
+          btnAccept.addEventListener("click", function () {
+            if (btnAccept.disabled) return
+            mask.classList.remove("show")
+            resolve(true)
+          })
+          btnReject.addEventListener("click", function () {
+            mask.classList.remove("show")
+            resolve(false)
+          })
+        })
+      }
+    </script>
+  </body>
+</html>

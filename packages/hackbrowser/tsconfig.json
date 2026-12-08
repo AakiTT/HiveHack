@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // Hackbrowser is a self-contained library — no path aliases into hivehack source.
+    "types": [],
+    "noUncheckedIndexedAccess": false
+  },
+  "exclude": ["test-cases"]
+}

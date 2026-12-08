@@ -1,0 +1,68 @@
+# ---- dependencies ----
+node_modules/
+.pnp
+.pnp.js
+
+# ---- build output ----
+dist/
+dist-exe/
+build/
+out/
+release/
+.turbo/
+*.tsbuildinfo
+*.asar
+packages/desktop/resources/bin/
+packages/desktop/release/
+
+# ---- release artifacts ----
+delivery/
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.zip
+*.tar.gz
+
+# ---- bundled browsers / runtime payloads ----
+chrome-linux64/
+chrome-mac-x64/
+chrome-win64/
+hello-linux
+
+# ---- env & secrets ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+cookies.txt
+headers.txt
+.hivehack/skill-archive-*/
+
+# ---- local tool state ----
+.mimosa/
+.v2c/
+.dbg/
+.workbuddy-ai/
+.mcp.json
+*.log
+sidecar-*.txt
+tmp-*.js
+*.tmp
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ---- os / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*~

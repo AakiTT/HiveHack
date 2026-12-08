@@ -1,0 +1,26 @@
+HAR 流量导入（HiveHack 2.0 离线流量适配能力）。
+
+用途：把浏览器 DevTools「Save all as HAR」、Burp、Caido 导出的 HAR 文件导入当前会话，
+转成 hivehack 自己的请求记录，让 vortex_scan（确定性规则扫描）、http_replay（治理式重放）
+与证据门都能直接使用离线采集的流量，而无需启动 MITM 代理实时抓包。
+
+导入会同时写入两张表：
+- request：会话内已采集请求，vortex_scan / http_replay 的 scope guard / 证据门读取它；
+- proxy_traffic：UI 流量列表，导入行标记为「未喂给 agent」，之后可在代理页选中并批量分析。
+
+过滤规则与上游 2.0 的 har-ingest CLI 一致：默认跳过 css/图片/字体/媒体/source-map 等静态噪声，
+但**始终保留 JS**（前端 bundle 常含密钥、接口与有漏洞的库）。可用 har_assets 打开全部。
+可用 host / include 子串只导入目标相关流量；role 会把该批流量挂到一个 WebCredential 身份下，
+用于跨角色 IDOR / BFLA 对比。
+
+参数：
+- har_path：本地 HAR 文件路径（必填）。
+- dry_run：true 时只解析与预览，不写库、不发请求，强烈建议大型 HAR 先用它确认范围。
+- host / include：主机 / URL 子串过滤。
+- har_assets：是否包含静态噪声资源（默认 false）。
+- limit：最多导入多少条（默认 500，上限 5000）。
+- role：可选身份标签，如 admin / user / anonymous。
+- preview：结果里返回多少条预览（默认 8）。
+
+返回总条目数、过滤后条数、实际导入数、重复/无效条数、主机分布、预览与错误列表。
+本工具只写本地库，不向任何目标主机发送请求。

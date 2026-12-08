@@ -1,0 +1,44 @@
+Use this tool to record task-level context facts to the session blackboard. The blackboard is a shared knowledge base scoped to the root session — all child sessions (sub-agents) inherit and contribute to the same blackboard.
+
+## Purpose
+
+The blackboard captures persistent facts that should be reused across conversation turns and sub-agent sessions within the same task. This eliminates the need to re-feed background information in subsequent conversations.
+
+## What to Record
+
+Record facts that are:
+- **Stable**: unlikely to change frequently during the engagement
+- **Reusable**: needed by future conversation turns or sub-agents
+- **Contextual**: specific to the current task/target
+
+### Fact Categories (kind)
+
+- **target_asset**: Target URLs, IP addresses, domains, services, tech stack
+- **auth**: Credentials, tokens, API keys, authentication methods, session cookies
+- **constraint**: Business rules, scope limitations, testing boundaries, rate limits
+- **verified_path**: Confirmed attack paths, validated endpoints, working exploits
+- **finding**: Key discoveries that inform strategy (not full vulnerability reports — use report_vulnerability for those)
+- **generic**: Any other persistent context that doesn't fit above categories
+
+## When to Use
+
+1. **Session start**: Record target assets, scope constraints, and authentication details
+2. **After reconnaissance**: Record discovered tech stack, architecture, and key endpoints
+3. **After authentication**: Record working credentials and session management details
+4. **After confirming paths**: Record validated attack vectors and working techniques
+5. **Before spawning sub-agents**: Ensure all relevant context is on the blackboard so sub-agents can read it
+
+## Examples
+
+- kind=target_asset, title="Target Web App", content="https://example.com — Next.js 14, PostgreSQL, behind Cloudflare"
+- kind=auth, title="Admin Credentials", content="admin@test.com / P@ssw0rd123 — JWT token in Authorization header"
+- kind=constraint, title="Scope", content="Only test *.example.com. Do NOT test payment processing endpoints."
+- kind=verified_path, title="SQLi in search", content="GET /api/products?search=' OR 1=1-- returns all products. UNION-based extraction confirmed."
+- kind=finding, title="Rate Limiting Absent", content="No rate limiting on /api/auth/login — brute force viable"
+
+## Rules
+
+1. Keep entries concise but complete — include enough detail to be actionable
+2. Update existing entries when facts change (e.g., new credentials replace old ones)
+3. Do NOT duplicate information that belongs in the todo list or vulnerability report
+4. The blackboard is for FACTS, not plans — use todowrite for action items

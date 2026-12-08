@@ -1,0 +1,19 @@
+# HiveHack Code Owners
+
+# Core CLI & agents
+packages/hivehack/            @badchars
+packages/hivehack/src/agent/  @badchars
+
+# Security knowledge base & skills
+knowledge/                       @badchars
+.hivehack/skill/              @badchars
+
+# Web & Desktop
+packages/app/                    @badchars
+packages/desktop/                @badchars
+
+# MCP Kali
+packages/mcp-kali/               @badchars
+
+# Infrastructure
+.github/                         @badchars
