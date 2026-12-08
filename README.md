@@ -53,7 +53,7 @@
 
 **态势感知大屏**
 
-任务状态、漏洞统计、Token 消耗与工具调用实时可视。
+任务状态、漏洞统计、Token消耗实时可视。
 
 <img src="assets/screenshots/dashboard.png" alt="态势感知大屏" width="100%">
 
@@ -564,7 +564,6 @@ AGPL-3.0 要点：
 - 分发或通过网络提供服务时，必须公开修改后的完整源码
 - 衍生作品须采用相同许可证
 
-如需在闭源商业产品中集成，请联系 <contact@hivehack.io> 获取商业授权。
 
 ---
 
@@ -578,7 +577,7 @@ AGPL-3.0 要点：
 
 ## 贡献
 
-欢迎提交 Issue 与 Pull Request。提交前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)；安全漏洞请按 [SECURITY.md](SECURITY.md) 私下报告，不要公开提 Issue。
+欢迎提交 Issue 与 Pull Request。
 
 <p align="center">
   <sub>Built for the offensive security community.</sub>
